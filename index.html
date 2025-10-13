@@ -7,20 +7,19 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
-        /* --- Page & Window --- */
+        /* ===== Base layout & theming ===== */
         body{
             font-family:'Inter',sans-serif;
-            background-color:#0B2A4A; /* Lendable-style navy */
+            background-color:#0b1b3b; /* Navy page background */
             display:flex;justify-content:center;align-items:center;
             min-height:100vh;padding:20px;box-sizing:border-box
         }
         .browser-window{
             border:1px solid #e0e0e0;border-radius:12px;overflow:hidden;
-            box-shadow:0 14px 40px rgba(0,0,0,0.45);
+            box-shadow:0 10px 30px rgba(0,0,0,0.25);
             background-color:#f9fafb;width:100%;max-width:960px;margin:0 auto;
             display:flex;flex-direction:column;height:750px;min-height:600px
         }
-
         .browser-header{background-color:#eef1f4;padding:8px 16px;display:flex;align-items:center;position:relative;border-bottom:1px solid #dcdfe3;min-height:48px}
         .traffic-lights{display:flex;gap:7px;position:absolute;left:15px}
         .traffic-lights span{width:13px;height:13px;border-radius:50%;display:block;opacity:.8;transition:opacity .2s}
@@ -28,12 +27,12 @@
         .traffic-lights .close{background-color:#ff605c}.traffic-lights .minimize{background-color:#ffbe00}.traffic-lights .maximize{background-color:#00ca4e}
         .browser-tab{background-color:#fff;border-top-left-radius:8px;border-top-right-radius:8px;padding:8px 20px;margin-left:80px;margin-right:auto;display:flex;align-items:center;font-size:14px;color:#3c4043;border:1px solid #dcdfe3;border-bottom:none;position:relative;top:1px;box-shadow:0 -3px 8px rgba(0,0,0,0.08);min-width:200px;max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         .tab-icon{margin-right:8px;font-size:16px}
-        .address-bar{background-color:#eef1f4;border-radius:20px;padding:6px 18px;display:flex;align-items:center;flex-grow:1;margin:0 15px;border:1px solid #dcdfe3;box-shadow:inset 0 1px 4px rgba(0,0,0,0.08);max-width:400px}
-        .address-bar input{
-            border:none;background:#e5e7eb; /* greyed */
-            outline:none;flex-grow:1;font-size:13px;color:#9ca3af;
-            cursor:not-allowed; /* make it feel disabled */
+        .address-bar{
+            background-color:#eef1f4;border-radius:20px;padding:6px 18px;display:flex;align-items:center;flex-grow:1;margin:0 15px;border:1px solid #dcdfe3;box-shadow:inset 0 1px 4px rgba(0,0,0,0.08);max-width:400px;
+            pointer-events:none; /* make the whole bar non-interactive */
+            user-select:none;
         }
+        .address-bar input{border:none;background:none;outline:none;flex-grow:1;font-size:13px;color:#5f6368}
         .lock-icon,.refresh-icon{font-size:15px;color:#888;margin:0 6px}
         .lendable-logo{height:32px;width:auto;margin-left:auto;margin-right:15px}
 
@@ -54,55 +53,69 @@
         .sheet-tab-content{background-color:#fff;border-radius:8px;box-shadow:0 2px 10px rgba(0,0,0,0.05);padding:20px;margin-bottom:15px;flex-shrink:0;display:none}
         .sheet-tab-content.active{display:flex;flex-direction:column}
 
+        /* ===== Search tab ===== */
         .customer-search-tab input[type="text"]{
-            width:100%;padding:10px;border:1px solid #dadce0;border-radius:4px;
-            font-size:16px;margin-bottom:10px
+            width:100%;padding:10px;border:1px solid #dadce0;border-radius:4px;font-size:16px;margin-bottom:10px
         }
-        /* Placeholder styling to make hint bold/italic and light grey */
+        /* Placeholder styling: bold-italic lighter grey */
         #searchCustomerInput::placeholder{
-            font-style:italic;font-weight:600;color:#9ca3af; /* gray-400 */
+            color:#9aa0a6;font-style:italic;font-weight:600;
         }
-
         .customer-search-results div{padding:10px;border-bottom:1px solid #eee;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
         .customer-search-results div:hover{background-color:#f0f4f9}
         .customer-search-results button{background-color:#1a73e8;color:white;padding:6px 12px;border-radius:4px;font-size:13px;border:none;cursor:pointer;transition:background-color .2s}
         .customer-search-results button:hover{background-color:#1669ce}
 
+        /* ===== Details & controls ===== */
         .detail-row{display:flex;margin-bottom:10px;align-items:center}
         .detail-label{font-weight:500;color:#5f6368;width:150px;flex-shrink:0}
         .detail-value{flex-grow:1;padding:8px 12px;border:1px solid #dadce0;border-radius:4px;background-color:#f8f9fa;min-height:38px;display:flex;align-items:center;word-break:break-all;box-sizing:border-box}
         .detail-value[contenteditable="true"]{background-color:#fff;border-color:#1a73e8;box-shadow:0 0 0 2px rgba(26,115,232,0.2);outline:none}
         .update-button{background-color:#34a853;color:white;padding:8px 15px;border-radius:4px;font-size:14px;border:none;cursor:pointer;margin-top:15px;transition:background-color .2s}
         .update-button:hover{background-color:#2e8b46}
-        .vulnerability-output{margin-top:20px;padding:15px;border:1px solid #dcdfe3;border-radius:8px;background-color:#f0f4f9}
 
+        /* ===== Case log ===== */
         .case-log-tab .log-form input,.case-log-tab .log-form textarea,.case-log-tab .log-form select{width:100%;padding:8px 10px;border:1px solid #dadce0;border-radius:4px;margin-bottom:10px;font-size:14px;box-sizing:border-box}
         .case-log-tab .log-form button{background-color:#fbbc05;color:#3c4043;padding:8px 15px;border-radius:4px;font-size:14px;border:none;cursor:pointer;transition:background-color .2s}
         .case-log-tab .log-form button:hover{background-color:#e5a700}
 
-        /* Email composition boxes – wide and comfortable */
+        /* ===== Vulnerability output ===== */
+        .vulnerability-output{margin-top:20px;padding:15px;border:1px solid #dcdfe3;border-radius:8px;background-color:#f0f4f9}
+
+        /* ===== Emails tab ===== */
+        .email-display{
+            border:1px solid #e0e0e0;border-radius:8px;padding:15px;margin-bottom:20px;background-color:#fcfcfc;box-shadow:inset 0 1px 3px rgba(0,0,0,0.05)
+        }
+        .email-response-area{
+            margin-top:-10px;margin-bottom:30px;padding:15px;border:1px solid #e0e0e0;border-radius:8px;background-color:#f9fafb
+        }
         .email-response-area textarea{
-            width:100%;
-            min-height:220px;
-            padding:12px;border:1px solid #dadce0;border-radius:4px;
-            font-size:15px;line-height:1.5;box-sizing:border-box;resize:vertical;margin-bottom:15px;background-color:#fff
+            width:100%;min-height:220px; /* wider/taller typing area like a real email */
+            padding:12px;border:1px solid #dadce0;border-radius:4px;font-size:15px;line-height:1.5;box-sizing:border-box;resize:vertical
         }
 
-        .summary-content-area textarea{width:100%;min-height:250px;padding:12px;border:1px solid #dadce0;border-radius:4px;font-size:15px;line-height:1.5;box-sizing:border-box;resize:vertical;margin-bottom:15px;background-color:#f8f9fa}
-        .summary-content-area button{background-color:#4285F4;color:#fff;padding:10px 20px;border-radius:4px;font-size:16px;border:none;cursor:pointer;transition:background-color .2s,box-shadow .2s;display:inline-flex;align-items:center;gap:8px;margin-right:10px}
+        /* ===== Summary tab ===== */
+        .summary-content-area textarea{
+            width:100%;min-height:250px;padding:12px;border:1px solid #dadce0;border-radius:4px;font-size:15px;line-height:1.5;box-sizing:border-box;resize:vertical;margin-bottom:15px;background-color:#f8f9fa
+        }
+        .summary-content-area button{
+            background-color:#4285F4;color:#fff;padding:10px 20px;border-radius:4px;font-size:16px;border:none;cursor:pointer;transition:background-color .2s,box-shadow .2s;display:inline-flex;align-items:center;gap:8px;margin-right:10px
+        }
         .summary-content-area button:hover{background-color:#3b78e7;box-shadow:0 2px 5px rgba(0,0,0,0.2)}
+        .success-pill{display:inline-block;background:#e8f5e9;color:#256029;border:1px solid #c8e6c9;border-radius:999px;padding:6px 10px;font-size:12px;margin-left:8px}
 
+        /* ===== Bottom tabs ===== */
         .sheet-tabs-bottom{display:flex;border-top:1px solid #dadce0;background-color:#f8f9fa;padding:8px 15px;gap:10px;flex-wrap:wrap}
         .sheet-tabs-bottom button{background:none;border:none;padding:6px 12px;cursor:pointer;font-size:13px;color:#5f6368;border-radius:4px;transition:background-color .2s,color .2s}
         .sheet-tabs-bottom button.active{background-color:#e8f0fe;color:#1a73e8;font-weight:600}
         .sheet-tabs-bottom button:hover:not(.active){background-color:#eef1f4}
 
+        /* ===== Modal ===== */
         .custom-alert-overlay{position:fixed;top:0;left:0;width:100%;height:100%;background-color:rgba(0,0,0,.5);display:flex;justify-content:center;align-items:center;z-index:1000}
         .custom-alert-box{background-color:#fff;padding:25px;border-radius:8px;box-shadow:0 5px 15px rgba(0,0,0,.3);max-width:450px;width:90%;text-align:center;position:relative}
         .custom-alert-box h4{font-size:1.25rem;font-weight:600;margin-bottom:15px;color:#3c4043}
         .custom-alert-box p{font-size:1rem;line-height:1.5;color:#5f6368;margin-bottom:20px;white-space:pre-wrap;text-align:left}
         .custom-alert-box.error h4{color:#d93025}
-        .success-pill{display:inline-block;background:#e8f5e9;color:#256029;border:1px solid #c8e6c9;border-radius:999px;padding:6px 10px;font-size:12px;margin-left:8px}
     </style>
 </head>
 <body class="font-inter antialiased">
@@ -116,8 +129,7 @@
         </div>
         <div class="address-bar">
             <span class="lock-icon">&#128274;</span>
-            <!-- Disabled fake address bar to prevent clicks/typing -->
-            <input type="text" value="https://crm.simulation.com/sheet1" disabled aria-disabled="true">
+            <input type="text" value="https://crm.simulation.com/sheet1" readonly>
             <span class="refresh-icon">&#8635;</span>
         </div>
         <img src="https://upload.wikimedia.org/wikipedia/commons/6/67/Lendable_logo.png" alt="Lendable Logo" class="lendable-logo">
@@ -139,8 +151,7 @@
             <!-- Customer Search Tab -->
             <div id="customerSearchTab" class="sheet-tab-content active">
                 <h2 class="text-xl font-semibold mb-2 text-gray-800">Customer Search</h2>
-                <!-- clear hint in the search box -->
-                <input type="text" id="searchCustomerInput" placeholder="*Search Customer Details Here*">
+                <input type="text" id="searchCustomerInput" placeholder="Search Customer Details Here (min 2 chars)…">
                 <div id="searchCount" class="text-xs text-gray-500 mb-2"></div>
                 <div id="searchResults" class="customer-search-results">
                     <p class="text-gray-500">Start typing to see customer results.</p>
@@ -186,10 +197,10 @@
                             <option value="Chat">Chat</option>
                         </select>
 
-                        <label for="logSummary" class="block text-sm font-medium text-gray-700 mb-1">Summary of interaction / issue</label>
+                        <label for="logSummary" class="block text-sm font-medium text-gray-700 mb-1">Summary of Interaction / Issue</label>
                         <textarea id="logSummary" placeholder="Brief summary of the customer's query or issue" rows="3" required></textarea>
 
-                        <label for="logActionRequired" class="block text-sm font-medium text-gray-700 mb-1">Action required / next steps</label>
+                        <label for="logActionRequired" class="block text-sm font-medium text-gray-700 mb-1">Action Required / Next Steps</label>
                         <select id="logActionRequired" required>
                             <option value="">Select Action</option>
                             <option value="Send Email">Send Email</option>
@@ -248,18 +259,37 @@
                 </div>
             </div>
 
-            <!-- Email Assessment Tab (Only 2 scenarios now) -->
+            <!-- Email Assessment Tab (two scenarios) -->
             <div id="emailAssessmentTab" class="sheet-tab-content">
                 <h2 class="text-xl font-semibold mb-4 text-gray-800">Email Assessment</h2>
                 <p class="text-gray-700 mb-4">
-                    Read each customer email and draft your reply below it. When you click <strong>Submit (copy)</strong>, your drafted reply is copied to your clipboard so you can paste it into an email to your interviewer.
+                    Compose responses to each customer email below. Click <strong>Submit (copy)</strong> to copy your response to your clipboard.
                 </p>
 
-                <!-- Email 1: Behind on payments -->
-                <div class="email-display" style="border:1px solid #e0e0e0;border-radius:8px;padding:15px;margin-bottom:20px;background-color:#fcfcfc;box-shadow:inset 0 1px 3px rgba(0,0,0,0.05)">
-                    <h3>Subject: Struggling to make my next payment (Account: LOAN-87654)</h3>
-                    <p>From: alex.taylor@example.com</p>
+                <!-- Email 1: Vulnerability disclosure -->
+                <div class="email-display">
+                    <h3>Subject: Confidential: Need to discuss my health and finances (Account: LOAN-87654)</h3>
+                    <p>From: John.Davis@example.com</p>
                     <p>Date: 17 July 2025</p>
+                    <hr>
+                    <p>Dear Customer Service,</p>
+                    <p>I'm writing as I'm really struggling at the moment. I've been diagnosed with a serious illness, and it's taking a toll on my mental health. I'm finding it difficult to manage my finances and I'm worried about my upcoming loan payments.</p>
+                    <p>I don't want to discuss this over the phone, but I need to know what support might be available. Is there a way to get some financial help, or speak to someone who specialises in situations like mine, via email?</p>
+                    <p>Thank you for your understanding.</p>
+                    <p>John Davis</p>
+                </div>
+                <div class="email-response-area">
+                    <label for="candidateEmailResponse1" class="block text-base font-semibold text-gray-700 mb-2">Your Email Response (for John Davis):</label>
+                    <textarea id="candidateEmailResponse1" placeholder="Compose your email response here..." rows="10"></textarea>
+                    <button class="copy-email-btn update-button" data-email-index="1">Submit (copy)</button>
+                    <span id="emailSubmittedMessage1" class="success-pill" style="display:none">Copied!</span>
+                </div>
+
+                <!-- Email 2: Fallen behind on payments -->
+                <div class="email-display">
+                    <h3>Subject: Support needed with my next repayment (Account: LOAN-10023)</h3>
+                    <p>From: Alex.Taylor@example.com</p>
+                    <p>Date: 18 July 2025</p>
                     <hr>
                     <p>Dear Team,</p>
                     <p>I'm getting in touch as I've fallen behind on my loan and I won't be able to make my next payment in full. My hours at work were reduced this month and I’m short on funds.</p>
@@ -267,27 +297,8 @@
                     <p>Kind regards,</p>
                     <p>Alex Taylor</p>
                 </div>
-                <div class="email-response-area" style="margin-top:-10px;margin-bottom:30px;padding:15px;border:1px solid #e0e0e0;border-radius:8px;background-color:#f9fafb">
-                    <label for="candidateEmailResponse1" class="block text-base font-semibold text-gray-700 mb-2">Your reply (for Alex Taylor):</label>
-                    <textarea id="candidateEmailResponse1" placeholder="Compose your email response here..." rows="10"></textarea>
-                    <button class="copy-email-btn update-button" data-email-index="1">Submit (copy)</button>
-                    <span id="emailSubmittedMessage1" class="success-pill" style="display:none">Copied!</span>
-                </div>
-
-                <!-- Email 2: Vulnerability disclosure -->
-                <div class="email-display" style="border:1px solid #e0e0e0;border-radius:8px;padding:15px;margin-bottom:20px;background-color:#fcfcfc;box-shadow:inset 0 1px 3px rgba(0,0,0,0.05)">
-                    <h3>Subject: Sensitive: I need to discuss my health and support options (Account: CARD-33211)</h3>
-                    <p>From: priya.khan@example.com</p>
-                    <p>Date: 18 July 2025</p>
-                    <hr>
-                    <p>Hello,</p>
-                    <p>I’ve recently been diagnosed with a serious condition and I’m finding things quite overwhelming. I’m anxious about my account and would prefer to communicate by email rather than over the phone for now.</p>
-                    <p>Could you let me know what support is available and how I can keep things manageable while I focus on treatment?</p>
-                    <p>Thank you,</p>
-                    <p>Priya Khan</p>
-                </div>
-                <div class="email-response-area" style="margin-top:-10px;margin-bottom:30px;padding:15px;border:1px solid #e0e0e0;border-radius:8px;background-color:#f9fafb">
-                    <label for="candidateEmailResponse2" class="block text-base font-semibold text-gray-700 mb-2">Your reply (for Priya Khan):</label>
+                <div class="email-response-area">
+                    <label for="candidateEmailResponse2" class="block text-base font-semibold text-gray-700 mb-2">Your Email Response (for Alex Taylor):</label>
                     <textarea id="candidateEmailResponse2" placeholder="Compose your email response here..." rows="10"></textarea>
                     <button class="copy-email-btn update-button" data-email-index="2">Submit (copy)</button>
                     <span id="emailSubmittedMessage2" class="success-pill" style="display:none">Copied!</span>
@@ -298,25 +309,25 @@
             <div id="summaryTab" class="sheet-tab-content">
                 <h2 class="text-xl font-semibold mb-4 text-gray-800">Interaction Summary</h2>
                 <p class="text-gray-700 mb-4">
-                    Click <strong>‘Summarise Interaction’</strong>, then enter candidate info and click <strong>‘Submit’</strong> to send it to the Google Form.
+                    Click <strong>'Summarise Interaction'</strong>, then <strong>'Copy Summary'</strong> and send the copied content to your interviewer by email.
                 </p>
 
                 <div class="summary-content-area">
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                         <div>
-                            <label for="candidateNameInput" class="block text-sm font-medium text-gray-700 mb-1">Candidate name</label>
+                            <label for="candidateNameInput" class="block text-sm font-medium text-gray-700 mb-1">Candidate Name</label>
                             <input id="candidateNameInput" type="text" class="w-full px-3 py-2 border border-gray-300 rounded" placeholder="e.g., Jane Doe">
                         </div>
                         <div>
-                            <label for="assessmentDateInput" class="block text-sm font-medium text-gray-700 mb-1">Date of assessment</label>
+                            <label for="assessmentDateInput" class="block text-sm font-medium text-gray-700 mb-1">Date of Assessment</label>
                             <input id="assessmentDateInput" type="date" class="w-full px-3 py-2 border border-gray-300 rounded">
                         </div>
                     </div>
 
                     <button id="summariseInteractionBtn">Summarise Interaction</button>
-                    <textarea id="summaryOutputTextarea" placeholder="Summary will appear here…" rows="15" readonly class="mt-4"></textarea>
-                    <button id="submitSummaryBtn" class="mt-2">Submit</button>
-                    <span id="submitStatus" class="success-pill" style="display:none">Submitted!</span>
+                    <textarea id="summaryOutputTextarea" placeholder="Summary will appear here..." rows="15" readonly class="mt-4"></textarea>
+                    <!-- Replaced Submit with Copy -->
+                    <button id="copySummaryBtn" class="mt-2">Copy Summary</button>
                 </div>
             </div>
         </div>
@@ -331,14 +342,6 @@
         <button data-target="summaryTab">Summary</button>
     </div>
 </div>
-
-<!-- Hidden iframe + form for Google Form submission -->
-<iframe id="hiddenFormTarget" name="hiddenFormTarget" style="display:none;"></iframe>
-<form id="hiddenGForm" action="https://docs.google.com/forms/d/e/1FAIpQLSdvt-sWjmveRRYrcMHHyVP-f8X5Fb1AeRQZ5Xbvo7HnM4Xw2Q/formResponse" method="POST" target="hiddenFormTarget" style="display:none;">
-    <input type="hidden" name="entry.207797930" id="hiddenCandidateName">
-    <input type="hidden" name="entry.640024546" id="hiddenAssessmentDate">
-    <input type="hidden" name="entry.145129632" id="hiddenSummaryText">
-</form>
 
 <!-- Custom Alert Modal -->
 <div id="customAlertOverlay" class="custom-alert-overlay hidden">
@@ -384,14 +387,7 @@
 
     let logEntries = [];
 
-    // ===== Form field IDs (from your prefill) =====
-    const FORM_FIELDS = {
-        candidateName: "entry.207797930",
-        assessmentDate: "entry.640024546",
-        summaryText:   "entry.145129632"
-    };
-
-    // ===== Modal =====
+    // ===== Modal helpers =====
     const customAlertOverlay=document.getElementById('customAlertOverlay');
     const customAlertTitle=document.getElementById('customAlertTitle');
     const customAlertMessage=document.getElementById('customAlertMessage');
@@ -430,8 +426,7 @@
     const assessmentDateInput=document.getElementById('assessmentDateInput');
     const summariseInteractionBtn=document.getElementById('summariseInteractionBtn');
     const summaryOutputTextarea=document.getElementById('summaryOutputTextarea');
-    const submitSummaryBtn=document.getElementById('submitSummaryBtn');
-    const submitStatus=document.getElementById('submitStatus');
+    const copySummaryBtn=document.getElementById('copySummaryBtn');
 
     // ===== Search (token-based, 2+ chars) =====
     function normalise(s){return (s||'').toLowerCase();}
@@ -488,10 +483,10 @@
     logForm.addEventListener('submit',e=>{
         e.preventDefault();
         const customerId=currentCustomerIdSpan.textContent;
-        if(!customerId){ showCustomAlert("Please select a customer in ‘Customer Details’ first.", true); return; }
+        if(!customerId){ showCustomAlert("Please select a customer in 'Customer Details' first.", true); return; }
         const entry={
             date:new Date().toLocaleDateString('en-GB'),
-            time:new Date().toLocaleTimeString('en-GB', {hour:'2-digit',minute:'2-digit'}),
+            time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),
             customerId,
             accountNumber:logAccountNumberInput.value,
             interactionType:logInteractionTypeSelect.value,
@@ -528,7 +523,7 @@
         showCustomAlert('Vulnerability details saved successfully!');
     });
 
-    // ===== Summary builder (only Emails 1 & 2) =====
+    // ===== Summary builder =====
     function summariseInteraction(){
         const id=document.getElementById('detailId').textContent;
         const name=document.getElementById('detailName').textContent;
@@ -538,7 +533,7 @@
         let txt=`--- Interaction Summary ---\n\n`;
         const cand=(candidateNameInput.value||'').trim();
         const date=assessmentDateInput.value||'';
-        txt+=`Candidate: ${cand||'(not set)'}\nDate of assessment: ${date||'(not set)'}\n\n`;
+        txt+=`Candidate: ${cand||'(not set)'}\nDate of Assessment: ${date||'(not set)'}\n\n`;
 
         if(id&&name&&addr&&acc){
             txt+=`Customer: ${name} (ID: ${id})\nAccount Number: ${acc}\nAddress: ${addr} (reflects any updates)\n\n`;
@@ -586,68 +581,28 @@
         });
     });
 
-    // ===== Submit to Google Form via hidden form + hidden iframe =====
-    const hiddenForm   = document.getElementById('hiddenGForm');
-    const hiddenTarget = document.getElementById('hiddenFormTarget');
-    const hiddenCandidateName  = document.getElementById('hiddenCandidateName');
-    const hiddenAssessmentDate = document.getElementById('hiddenAssessmentDate');
-    const hiddenSummaryText    = document.getElementById('hiddenSummaryText');
+    // ===== NEW: Copy Summary behaviour (replaces Submit) =====
+    function copySummaryToClipboard(){
+        const summaryText = (summaryOutputTextarea.value||'').trim();
+        if(!summaryText){ showCustomAlert('Please generate the summary first.', true); return; }
 
-    let pendingSubmit = false;
-    let submitTimeoutHandle = null;
+        const t=document.createElement('textarea');
+        t.value=summaryText; t.style.position='fixed'; t.style.left='-9999px';
+        document.body.appendChild(t); t.select();
+        let ok=false; try{ ok=document.execCommand('copy'); }catch(_){}
+        document.body.removeChild(t);
 
-    // On iframe load: treat as success. Clear summary + reset fields.
-    hiddenTarget.addEventListener('load', () => {
-        if (!pendingSubmit) return;
-        pendingSubmit = false;
-        if (submitTimeoutHandle) { clearTimeout(submitTimeoutHandle); submitTimeoutHandle = null; }
-
-        submitStatus.style.display='inline';
-        setTimeout(()=>submitStatus.style.display='none', 4000);
-
-        // Clear only on success
-        summaryOutputTextarea.value = '';
-        candidateNameInput.value = '';
-        // Reset date to today's date
-        assessmentDateInput.value = new Date().toISOString().slice(0,10);
-
-        submitSummaryBtn.disabled = false;
-        submitSummaryBtn.textContent = 'Submit';
-    });
-
-    async function submitSummary(){
-        const name=(candidateNameInput.value||'').trim();
-        const dateISO=assessmentDateInput.value||'';
-        const summary=(summaryOutputTextarea.value||'').trim();
-
-        if(!summary){ showCustomAlert('Please generate the summary first.', true); return; }
-        if(!name){ showCustomAlert('Please enter the candidate name.', true); return; }
-        if(!dateISO){ showCustomAlert('Please select the assessment date.', true); return; }
-
-        // Populate hidden inputs
-        hiddenCandidateName.value  = name;
-        hiddenAssessmentDate.value = dateISO; // short answer text, ISO OK
-        hiddenSummaryText.value    = summary;
-
-        submitSummaryBtn.disabled = true;
-        submitSummaryBtn.textContent = 'Submitting…';
-
-        pendingSubmit = true;
-        if (submitTimeoutHandle) clearTimeout(submitTimeoutHandle);
-        submitTimeoutHandle = setTimeout(()=>{
-            if (pendingSubmit) {
-                pendingSubmit = false;
-                showCustomAlert('Submission timeout. Please check the Google Sheet in a few seconds. If no row appears, try again.', true);
-                submitSummaryBtn.disabled = false;
-                submitSummaryBtn.textContent = 'Submit';
-            }
-        }, 8000);
-
-        hiddenForm.submit();
+        if(ok){
+            showCustomAlert(
+                "Summary copied to your clipboard.\n\nPlease paste the summary into an email to your interviewer and send it now."
+            );
+        }else{
+            showCustomAlert('Couldn’t auto-copy. Please select all text in the Summary box and copy it manually.', true);
+        }
     }
-    submitSummaryBtn.addEventListener('click', submitSummary);
+    copySummaryBtn.addEventListener('click', copySummaryToClipboard);
 
-    // ===== Tabs =====
+    // ===== Tab switching =====
     function switchSheetTab(targetId){
         if(!targetId) return;
         document.querySelectorAll('.sheet-tab-content').forEach(el=>el.classList.remove('active'));
@@ -661,13 +616,11 @@
 
     // ===== Init =====
     window.onload=()=>{
-        // Optional: guide users to the proper search box right away
-        document.getElementById('searchCustomerInput').focus();
-
         searchCustomers();
         renderLogEntries();
         switchSheetTab('customerSearchTab');
-        assessmentDateInput.value = new Date().toISOString().slice(0,10);
+        // Default date to today (UK format yyyy-mm-dd input)
+        document.getElementById('assessmentDateInput').value = new Date().toISOString().slice(0,10);
     };
 </script>
 </body>
