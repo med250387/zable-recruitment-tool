@@ -24,12 +24,12 @@
         .traffic-lights{display:flex;gap:7px;position:absolute;left:15px}
         .traffic-lights span{width:13px;height:13px;border-radius:50%;display:block;opacity:.8;transition:opacity .2s}
         .traffic-lights span:hover{opacity:1}
-        .traffic-lights .close{background-color:#ff605c}.traffic-lights .minimize{background-color:#ffbe00}.traffic-lights .maximize{background-color:#00ca4e}
+        .traffic-lights .close{background-color:#ff605c}.traffic-lights .minimise{background-color:#ffbe00}.traffic-lights .maximise{background-color:#00ca4e}
         .browser-tab{background-color:#fff;border-top-left-radius:8px;border-top-right-radius:8px;padding:8px 20px;margin-left:80px;margin-right:auto;display:flex;align-items:center;font-size:14px;color:#3c4043;border:1px solid #dcdfe3;border-bottom:none;position:relative;top:1px;box-shadow:0 -3px 8px rgba(0,0,0,0.08);min-width:200px;max-width:300px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
         .tab-icon{margin-right:8px;font-size:16px}
         .address-bar{
             background-color:#eef1f4;border-radius:20px;padding:6px 18px;display:flex;align-items:center;flex-grow:1;margin:0 15px;border:1px solid #dcdfe3;box-shadow:inset 0 1px 4px rgba(0,0,0,0.08);max-width:400px;
-            pointer-events:none; /* make the whole bar non-interactive */
+            pointer-events:none;
             user-select:none;
         }
         .address-bar input{border:none;background:none;outline:none;flex-grow:1;font-size:13px;color:#5f6368}
@@ -57,7 +57,6 @@
         .customer-search-tab input[type="text"]{
             width:100%;padding:10px;border:1px solid #dadce0;border-radius:4px;font-size:16px;margin-bottom:10px
         }
-        /* Placeholder styling: bold-italic lighter grey */
         #searchCustomerInput::placeholder{
             color:#9aa0a6;font-style:italic;font-weight:600;
         }
@@ -90,7 +89,7 @@
             margin-top:-10px;margin-bottom:30px;padding:15px;border:1px solid #e0e0e0;border-radius:8px;background-color:#f9fafb
         }
         .email-response-area textarea{
-            width:100%;min-height:220px; /* wider/taller typing area like a real email */
+            width:100%;min-height:220px;
             padding:12px;border:1px solid #dadce0;border-radius:4px;font-size:15px;line-height:1.5;box-sizing:border-box;resize:vertical
         }
 
@@ -116,12 +115,15 @@
         .custom-alert-box h4{font-size:1.25rem;font-weight:600;margin-bottom:15px;color:#3c4043}
         .custom-alert-box p{font-size:1rem;line-height:1.5;color:#5f6368;margin-bottom:20px;white-space:pre-wrap;text-align:left}
         .custom-alert-box.error h4{color:#d93025}
+
+        /* ===== Hidden metadata ===== */
+        .hidden-meta{display:none}
     </style>
 </head>
 <body class="font-inter antialiased">
 <div class="browser-window">
     <div class="browser-header">
-        <div class="traffic-lights"><span class="close"></span><span class="minimize"></span><span class="maximize"></span></div>
+        <div class="traffic-lights"><span class="close"></span><span class="minimise"></span><span class="maximise"></span></div>
         <div class="browser-tab active-tab">
             <span class="tab-icon">&#128451;</span>
             <span class="tab-title">Google Sheets CRM Simulation</span>
@@ -148,6 +150,11 @@
         </div>
 
         <div id="sheetContentContainer" class="flex-grow">
+            <!-- Hidden metadata store -->
+            <div class="hidden-meta">
+                <span id="detectedDeviceTypeValue"></span>
+            </div>
+
             <!-- Customer Search Tab -->
             <div id="customerSearchTab" class="sheet-tab-content active">
                 <h2 class="text-xl font-semibold mb-2 text-gray-800">Customer Search</h2>
@@ -259,14 +266,13 @@
                 </div>
             </div>
 
-            <!-- Email Assessment Tab (two scenarios) -->
+            <!-- Email Assessment Tab -->
             <div id="emailAssessmentTab" class="sheet-tab-content">
                 <h2 class="text-xl font-semibold mb-4 text-gray-800">Email Assessment</h2>
                 <p class="text-gray-700 mb-4">
                     Compose responses to each customer email below. Click <strong>Submit (copy)</strong> to copy your response to your clipboard.
                 </p>
 
-                <!-- Email 1: Vulnerability disclosure -->
                 <div class="email-display">
                     <h3>Subject: Confidential: Need to discuss my health and finances (Account: LOAN-87654)</h3>
                     <p>From: John.Davis@example.com</p>
@@ -285,7 +291,6 @@
                     <span id="emailSubmittedMessage1" class="success-pill" style="display:none">Copied!</span>
                 </div>
 
-                <!-- Email 2: Fallen behind on payments -->
                 <div class="email-display">
                     <h3>Subject: Support needed with my next repayment (Account: LOAN-10023)</h3>
                     <p>From: Alex.Taylor@example.com</p>
@@ -326,7 +331,6 @@
 
                     <button id="summariseInteractionBtn">Summarise Interaction</button>
                     <textarea id="summaryOutputTextarea" placeholder="Summary will appear here..." rows="15" readonly class="mt-4"></textarea>
-                    <!-- Replaced Submit with Copy -->
                     <button id="copySummaryBtn" class="mt-2">Copy Summary</button>
                 </div>
             </div>
@@ -348,7 +352,7 @@
     <div id="customAlertBox" class="custom-alert-box">
         <h4 id="customAlertTitle"></h4>
         <p id="customAlertMessage"></p>
-        <button id="customAlertCloseBtn">Close</button>
+        <button id="customAlertCloseBtn" class="px-4 py-2 bg-blue-600 text-white rounded">Close</button>
     </div>
 </div>
 
@@ -386,240 +390,372 @@
     ];
 
     let logEntries = [];
+    let detectedDeviceType = 'Unknown';
 
     // ===== Modal helpers =====
-    const customAlertOverlay=document.getElementById('customAlertOverlay');
-    const customAlertTitle=document.getElementById('customAlertTitle');
-    const customAlertMessage=document.getElementById('customAlertMessage');
-    const customAlertCloseBtn=document.getElementById('customAlertCloseBtn');
-    function showCustomAlert(msg,isError=false){
-        customAlertTitle.textContent=isError?'Error':'Information';
-        customAlertMessage.textContent=msg;
-        const box=document.querySelector('.custom-alert-box');
-        box.classList.toggle('error',isError);
+    const customAlertOverlay = document.getElementById('customAlertOverlay');
+    const customAlertTitle = document.getElementById('customAlertTitle');
+    const customAlertMessage = document.getElementById('customAlertMessage');
+    const customAlertCloseBtn = document.getElementById('customAlertCloseBtn');
+
+    function showCustomAlert(msg, isError = false){
+        customAlertTitle.textContent = isError ? 'Error' : 'Information';
+        customAlertMessage.textContent = msg;
+        const box = document.querySelector('.custom-alert-box');
+        box.classList.toggle('error', isError);
         customAlertOverlay.classList.remove('hidden');
     }
-    customAlertCloseBtn.addEventListener('click',()=>customAlertOverlay.classList.add('hidden'));
+
+    customAlertCloseBtn.addEventListener('click', () => customAlertOverlay.classList.add('hidden'));
 
     // ===== Elements =====
-    const searchCustomerInput=document.getElementById('searchCustomerInput');
-    const searchResultsDiv=document.getElementById('searchResults');
-    const searchCount=document.getElementById('searchCount');
-    const currentCustomerIdSpan=document.getElementById('currentCustomerId');
-    const customerAddressField=document.getElementById('customerAddress');
-    const updateCustomerDetailsBtn=document.getElementById('updateCustomerDetailsBtn');
-    const updateMessage=document.getElementById('updateMessage');
-    const logForm=document.getElementById('logForm');
-    const logAccountNumberInput=document.getElementById('logAccountNumber');
-    const logInteractionTypeSelect=document.getElementById('logInteractionType');
-    const logSummaryTextarea=document.getElementById('logSummary');
-    const logActionRequiredSelect=document.getElementById('logActionRequired');
-    const logEntriesDiv=document.getElementById('logEntries');
-    const vulnerabilitySelect=document.getElementById('vulnerabilitySelect');
-    const longevitySelect=document.getElementById('longevitySelect');
-    const impactSelect=document.getElementById('impactSelect');
-    const vulnerabilityOutputDiv=document.getElementById('vulnerabilityOutput');
-    const displayVulnerability=document.getElementById('displayVulnerability');
-    const displayLongevity=document.getElementById('displayLongevity');
-    const displayImpact=document.getElementById('displayImpact');
-    const candidateNameInput=document.getElementById('candidateNameInput');
-    const assessmentDateInput=document.getElementById('assessmentDateInput');
-    const summariseInteractionBtn=document.getElementById('summariseInteractionBtn');
-    const summaryOutputTextarea=document.getElementById('summaryOutputTextarea');
-    const copySummaryBtn=document.getElementById('copySummaryBtn');
+    const searchCustomerInput = document.getElementById('searchCustomerInput');
+    const searchResultsDiv = document.getElementById('searchResults');
+    const searchCount = document.getElementById('searchCount');
+    const currentCustomerIdSpan = document.getElementById('currentCustomerId');
+    const customerAddressField = document.getElementById('customerAddress');
+    const updateCustomerDetailsBtn = document.getElementById('updateCustomerDetailsBtn');
+    const updateMessage = document.getElementById('updateMessage');
+    const logForm = document.getElementById('logForm');
+    const logAccountNumberInput = document.getElementById('logAccountNumber');
+    const logInteractionTypeSelect = document.getElementById('logInteractionType');
+    const logSummaryTextarea = document.getElementById('logSummary');
+    const logActionRequiredSelect = document.getElementById('logActionRequired');
+    const logEntriesDiv = document.getElementById('logEntries');
+    const vulnerabilitySelect = document.getElementById('vulnerabilitySelect');
+    const longevitySelect = document.getElementById('longevitySelect');
+    const impactSelect = document.getElementById('impactSelect');
+    const vulnerabilityOutputDiv = document.getElementById('vulnerabilityOutput');
+    const displayVulnerability = document.getElementById('displayVulnerability');
+    const displayLongevity = document.getElementById('displayLongevity');
+    const displayImpact = document.getElementById('displayImpact');
+    const candidateNameInput = document.getElementById('candidateNameInput');
+    const assessmentDateInput = document.getElementById('assessmentDateInput');
+    const summariseInteractionBtn = document.getElementById('summariseInteractionBtn');
+    const summaryOutputTextarea = document.getElementById('summaryOutputTextarea');
+    const copySummaryBtn = document.getElementById('copySummaryBtn');
+    const detectedDeviceTypeValue = document.getElementById('detectedDeviceTypeValue');
+
+    // ===== Device detection =====
+    function detectDeviceType() {
+        const uaDataPlatform = navigator.userAgentData?.platform || '';
+        const platform = navigator.platform || '';
+        const userAgent = navigator.userAgent || '';
+        const source = `${uaDataPlatform} ${platform} ${userAgent}`.toLowerCase();
+
+        if (source.includes('iphone')) return 'iPhone';
+        if (source.includes('ipad')) return 'iPad';
+        if (source.includes('android')) return 'Android';
+        if (source.includes('mac')) return 'Mac';
+        if (source.includes('win')) return 'Windows';
+        if (source.includes('linux')) return 'Linux';
+
+        return 'Unknown';
+    }
+
+    function setDetectedDeviceType() {
+        detectedDeviceType = detectDeviceType();
+        detectedDeviceTypeValue.textContent = detectedDeviceType;
+    }
 
     // ===== Search (token-based, 2+ chars) =====
-    function normalise(s){return (s||'').toLowerCase();}
+    function normalise(s){ return (s || '').toLowerCase(); }
+
     function searchCustomers(){
-        const term=normalise(searchCustomerInput.value).trim();
-        searchResultsDiv.innerHTML=''; searchCount.textContent='';
-        if(term.length<2){ searchResultsDiv.innerHTML='<p class="text-gray-500">Start typing to see customer results.</p>'; return; }
-        const tokens=term.split(/\s+/).filter(Boolean);
-        const results=customerData.filter(c=>{
-            const first=normalise(c.firstName), last=normalise(c.lastName), full=`${first} ${last}`, acc=normalise(c.accountNumber);
-            const fullHasAll=tokens.every(t=>full.includes(t));
+        const term = normalise(searchCustomerInput.value).trim();
+        searchResultsDiv.innerHTML = '';
+        searchCount.textContent = '';
+
+        if(term.length < 2){
+            searchResultsDiv.innerHTML = '<p class="text-gray-500">Start typing to see customer results.</p>';
+            return;
+        }
+
+        const tokens = term.split(/\s+/).filter(Boolean);
+
+        const results = customerData.filter(c => {
+            const first = normalise(c.firstName);
+            const last = normalise(c.lastName);
+            const full = `${first} ${last}`;
+            const acc = normalise(c.accountNumber);
+            const fullHasAll = tokens.every(t => full.includes(t));
             return fullHasAll || first.includes(term) || last.includes(term) || acc.includes(term);
         });
-        searchCount.textContent = results.length ? `${results.length} match${results.length>1?'es':''}` : '0 matches';
-        if(!results.length){ searchResultsDiv.innerHTML='<p class="text-gray-500">No customers found.</p>'; return; }
-        results.forEach(c=>{
-            const row=document.createElement('div');
-            row.className='flex justify-between items-center';
-            row.innerHTML=`<span><strong>${c.firstName} ${c.lastName}</strong> (${c.accountNumber})</span><button data-id="${c.id}">View Details</button>`;
+
+        searchCount.textContent = results.length ? `${results.length} match${results.length > 1 ? 'es' : ''}` : '0 matches';
+
+        if(!results.length){
+            searchResultsDiv.innerHTML = '<p class="text-gray-500">No customers found.</p>';
+            return;
+        }
+
+        results.forEach(c => {
+            const row = document.createElement('div');
+            row.className = 'flex justify-between items-center';
+            row.innerHTML = `<span><strong>${c.firstName} ${c.lastName}</strong> (${c.accountNumber})</span><button data-id="${c.id}">View Details</button>`;
             searchResultsDiv.appendChild(row);
-            row.querySelector('button').addEventListener('click',e=>{
-                const id=e.currentTarget.dataset.id;
-                const cust=customerData.find(x=>x.id===id);
-                if(cust){ displayCustomerData(cust); switchSheetTab('customerDetailsTab'); }
+
+            row.querySelector('button').addEventListener('click', e => {
+                const id = e.currentTarget.dataset.id;
+                const cust = customerData.find(x => x.id === id);
+                if(cust){
+                    displayCustomerData(cust);
+                    switchSheetTab('customerDetailsTab');
+                }
             });
         });
     }
-    searchCustomerInput.addEventListener('input',searchCustomers);
+
+    searchCustomerInput.addEventListener('input', searchCustomers);
 
     function displayCustomerData(c){
-        document.getElementById('detailId').textContent=c.id;
-        document.getElementById('detailName').textContent=`${c.firstName} ${c.lastName}`;
-        document.getElementById('detailAccount').textContent=c.accountNumber;
-        document.getElementById('detailProduct').textContent=c.productType;
-        document.getElementById('detailBalance').textContent=c.balance;
-        document.getElementById('detailPaymentDate').textContent=c.paymentDate;
-        document.getElementById('detailPaymentAmount').textContent=c.paymentAmount;
-        document.getElementById('detailPhone').textContent=c.phoneNumber;
-        document.getElementById('detailEmail').textContent=c.email;
-        document.getElementById('detailStatus').textContent=c.status;
-        document.getElementById('detailLastContact').textContent=c.lastInteractionDate;
-        document.getElementById('detailSummary').textContent=c.lastInteractionSummary;
-        customerAddressField.textContent=c.address;
-        currentCustomerIdSpan.textContent=c.id;
+        document.getElementById('detailId').textContent = c.id;
+        document.getElementById('detailName').textContent = `${c.firstName} ${c.lastName}`;
+        document.getElementById('detailAccount').textContent = c.accountNumber;
+        document.getElementById('detailProduct').textContent = c.productType;
+        document.getElementById('detailBalance').textContent = c.balance;
+        document.getElementById('detailPaymentDate').textContent = c.paymentDate;
+        document.getElementById('detailPaymentAmount').textContent = c.paymentAmount;
+        document.getElementById('detailPhone').textContent = c.phoneNumber;
+        document.getElementById('detailEmail').textContent = c.email;
+        document.getElementById('detailStatus').textContent = c.status;
+        document.getElementById('detailLastContact').textContent = c.lastInteractionDate;
+        document.getElementById('detailSummary').textContent = c.lastInteractionSummary;
+        customerAddressField.textContent = c.address;
+        currentCustomerIdSpan.textContent = c.id;
     }
 
-    updateCustomerDetailsBtn.addEventListener('click',()=>{
-        const id=currentCustomerIdSpan.textContent;
-        const c=customerData.find(x=>x.id===id);
-        if(c){ c.address=customerAddressField.textContent; updateMessage.classList.remove('hidden'); setTimeout(()=>updateMessage.classList.add('hidden'),3000); }
+    updateCustomerDetailsBtn.addEventListener('click', () => {
+        const id = currentCustomerIdSpan.textContent;
+        const c = customerData.find(x => x.id === id);
+
+        if(c){
+            c.address = customerAddressField.textContent;
+            updateMessage.classList.remove('hidden');
+            setTimeout(() => updateMessage.classList.add('hidden'), 3000);
+        }
     });
 
     // ===== Case log =====
-    logForm.addEventListener('submit',e=>{
+    logForm.addEventListener('submit', e => {
         e.preventDefault();
-        const customerId=currentCustomerIdSpan.textContent;
-        if(!customerId){ showCustomAlert("Please select a customer in 'Customer Details' first.", true); return; }
-        const entry={
-            date:new Date().toLocaleDateString('en-GB'),
-            time:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),
+
+        const customerId = currentCustomerIdSpan.textContent;
+        if(!customerId){
+            showCustomAlert("Please select a customer in 'Customer Details' first.", true);
+            return;
+        }
+
+        const entry = {
+            date: new Date().toLocaleDateString('en-GB'),
+            time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
             customerId,
-            accountNumber:logAccountNumberInput.value,
-            interactionType:logInteractionTypeSelect.value,
-            summary:logSummaryTextarea.value,
-            actionRequired:logActionRequiredSelect.value
+            accountNumber: logAccountNumberInput.value,
+            interactionType: logInteractionTypeSelect.value,
+            summary: logSummaryTextarea.value,
+            actionRequired: logActionRequiredSelect.value
         };
+
         logEntries.unshift(entry);
         renderLogEntries();
         logForm.reset();
     });
 
     function renderLogEntries(){
-        logEntriesDiv.innerHTML='<h3 class="text-lg font-medium mb-3 text-gray-700">Recent Log Entries</h3>';
-        if(!logEntries.length){ logEntriesDiv.innerHTML+='<p class="text-gray-500">No log entries yet.</p>'; return; }
-        logEntries.forEach(L=>{
-            const d=document.createElement('div');
-            d.className='log-entry';
-            d.innerHTML=`<p><strong>${L.date} ${L.time}</strong> - Customer ID: <strong>${L.customerId}</strong> (Account: ${L.accountNumber})</p>
-                         <p>Interaction: <strong>${L.interactionType}</strong></p>
-                         <p>Summary: ${L.summary}</p>
-                         <p>Action: <strong>${L.actionRequired}</strong></p>`;
+        logEntriesDiv.innerHTML = '<h3 class="text-lg font-medium mb-3 text-gray-700">Recent Log Entries</h3>';
+
+        if(!logEntries.length){
+            logEntriesDiv.innerHTML += '<p class="text-gray-500">No log entries yet.</p>';
+            return;
+        }
+
+        logEntries.forEach(L => {
+            const d = document.createElement('div');
+            d.className = 'log-entry';
+            d.innerHTML = `<p><strong>${L.date} ${L.time}</strong> - Customer ID: <strong>${L.customerId}</strong> (Account: ${L.accountNumber})</p>
+                           <p>Interaction: <strong>${L.interactionType}</strong></p>
+                           <p>Summary: ${L.summary}</p>
+                           <p>Action: <strong>${L.actionRequired}</strong></p>`;
             logEntriesDiv.appendChild(d);
         });
     }
 
     // ===== Vulnerability =====
-    document.getElementById('saveVulnerabilityBtn')?.addEventListener('click',()=>{
-        const v=vulnerabilitySelect.value, l=longevitySelect.value, i=impactSelect.value;
-        if(!v||!l||!i){ showCustomAlert('Please select an option for all three vulnerability fields.', true); return; }
-        displayVulnerability.textContent=v;
-        displayLongevity.textContent=l;
-        displayImpact.textContent=i;
+    document.getElementById('saveVulnerabilityBtn')?.addEventListener('click', () => {
+        const v = vulnerabilitySelect.value;
+        const l = longevitySelect.value;
+        const i = impactSelect.value;
+
+        if(!v || !l || !i){
+            showCustomAlert('Please select an option for all three vulnerability fields.', true);
+            return;
+        }
+
+        displayVulnerability.textContent = v;
+        displayLongevity.textContent = l;
+        displayImpact.textContent = i;
         vulnerabilityOutputDiv.classList.remove('hidden');
         showCustomAlert('Vulnerability details saved successfully!');
     });
 
     // ===== Summary builder =====
     function summariseInteraction(){
-        const id=document.getElementById('detailId').textContent;
-        const name=document.getElementById('detailName').textContent;
-        const addr=document.getElementById('customerAddress').textContent;
-        const acc=document.getElementById('detailAccount').textContent;
+        const id = document.getElementById('detailId').textContent;
+        const name = document.getElementById('detailName').textContent;
+        const addr = document.getElementById('customerAddress').textContent;
+        const acc = document.getElementById('detailAccount').textContent;
 
-        let txt=`--- Interaction Summary ---\n\n`;
-        const cand=(candidateNameInput.value||'').trim();
-        const date=assessmentDateInput.value||'';
-        txt+=`Candidate: ${cand||'(not set)'}\nDate of Assessment: ${date||'(not set)'}\n\n`;
+        let txt = `--- Interaction Summary ---\n\n`;
 
-        if(id&&name&&addr&&acc){
-            txt+=`Customer: ${name} (ID: ${id})\nAccount Number: ${acc}\nAddress: ${addr} (reflects any updates)\n\n`;
+        const cand = (candidateNameInput.value || '').trim();
+        const date = assessmentDateInput.value || '';
+
+        txt += `Candidate: ${cand || '(not set)'}\n`;
+        txt += `Date of Assessment: ${date || '(not set)'}\n`;
+        txt += `Device Detected: ${detectedDeviceType || 'Unknown'}\n\n`;
+
+        if(id && name && addr && acc){
+            txt += `Customer: ${name} (ID: ${id})\n`;
+            txt += `Account Number: ${acc}\n`;
+            txt += `Address: ${addr} (reflects any updates)\n\n`;
         } else {
-            txt+=`Customer details not fully available. Please select a customer and load details.\n\n`;
+            txt += `Customer details not fully available. Please select a customer and load details.\n\n`;
         }
 
-        if(logEntries.length>0){
-            const L=logEntries[0];
-            txt+=`Latest Case Log Entry:\n  Date/Time: ${L.date} ${L.time}\n  Interaction Type: ${L.interactionType}\n  Summary: ${L.summary}\n  Action Required: ${L.actionRequired}\n\n`;
+        if(logEntries.length > 0){
+            const L = logEntries[0];
+            txt += `Latest Case Log Entry:\n`;
+            txt += `  Date/Time: ${L.date} ${L.time}\n`;
+            txt += `  Interaction Type: ${L.interactionType}\n`;
+            txt += `  Summary: ${L.summary}\n`;
+            txt += `  Action Required: ${L.actionRequired}\n\n`;
         } else {
-            txt+=`No log entries recorded yet.\n\n`;
+            txt += `No log entries recorded yet.\n\n`;
         }
 
-        const v=vulnerabilitySelect.value||'Not selected';
-        const l=longevitySelect.value||'Not selected';
-        const i=impactSelect.value||'Not selected';
-        txt+=`--- Vulnerability Disclosure ---\n  Vulnerability: ${v}\n  Longevity: ${l}\n  Impact: ${i}\n\n`;
+        const v = vulnerabilitySelect.value || 'Not selected';
+        const l = longevitySelect.value || 'Not selected';
+        const i = impactSelect.value || 'Not selected';
 
-        txt+=`--- Composed Email Responses ---\n`;
-        [1,2].forEach(idx=>{
-            const resp=document.getElementById(`candidateEmailResponse${idx}`)?.value||'';
-            txt+=`Email ${idx} Response:\n` + (resp.trim()? `${resp}\n\n` : `(Not composed)\n\n`);
+        txt += `--- Vulnerability Disclosure ---\n`;
+        txt += `  Vulnerability: ${v}\n`;
+        txt += `  Longevity: ${l}\n`;
+        txt += `  Impact: ${i}\n\n`;
+
+        txt += `--- Composed Email Responses ---\n`;
+
+        [1, 2].forEach(idx => {
+            const resp = document.getElementById(`candidateEmailResponse${idx}`)?.value || '';
+            txt += `Email ${idx} Response:\n`;
+            txt += resp.trim() ? `${resp}\n\n` : `(Not composed)\n\n`;
         });
 
-        summaryOutputTextarea.value=txt;
+        summaryOutputTextarea.value = txt;
     }
-    summariseInteractionBtn.addEventListener('click',summariseInteraction);
+
+    summariseInteractionBtn.addEventListener('click', summariseInteraction);
+
+    // ===== Clipboard helper =====
+    async function copyTextToClipboard(text) {
+        if (!text) return false;
+
+        if (navigator.clipboard && window.isSecureContext) {
+            try {
+                await navigator.clipboard.writeText(text);
+                return true;
+            } catch (error) {
+                // Fall back below
+            }
+        }
+
+        const textarea = document.createElement('textarea');
+        textarea.value = text;
+        textarea.style.position = 'fixed';
+        textarea.style.left = '-9999px';
+        document.body.appendChild(textarea);
+        textarea.focus();
+        textarea.select();
+
+        let success = false;
+        try {
+            success = document.execCommand('copy');
+        } catch (error) {
+            success = false;
+        }
+
+        document.body.removeChild(textarea);
+        return success;
+    }
 
     // ===== Copy email buttons =====
-    document.querySelectorAll('.copy-email-btn').forEach(btn=>{
-        btn.addEventListener('click',()=>{
-            const idx=btn.dataset.emailIndex;
-            const ta=document.getElementById(`candidateEmailResponse${idx}`);
-            const body=(ta?.value||'').trim();
-            if(!body){ showCustomAlert('Please compose your email response before submitting.', true); return; }
-            const t=document.createElement('textarea');
-            t.value=body; t.style.position='fixed'; t.style.left='-9999px';
-            document.body.appendChild(t); t.select();
-            let ok=false; try{ ok=document.execCommand('copy'); }catch(_){}
-            document.body.removeChild(t);
-            const msg=document.getElementById(`emailSubmittedMessage${idx}`);
-            if(msg){ msg.style.display='inline'; setTimeout(()=>msg.style.display='none', 3000); }
-            if(!ok){ showCustomAlert('Couldn’t auto-copy. Please copy manually.', true); }
+    document.querySelectorAll('.copy-email-btn').forEach(btn => {
+        btn.addEventListener('click', async () => {
+            const idx = btn.dataset.emailIndex;
+            const ta = document.getElementById(`candidateEmailResponse${idx}`);
+            const body = (ta?.value || '').trim();
+
+            if(!body){
+                showCustomAlert('Please compose your email response before submitting.', true);
+                return;
+            }
+
+            const ok = await copyTextToClipboard(body);
+            const msg = document.getElementById(`emailSubmittedMessage${idx}`);
+
+            if(msg){
+                msg.style.display = 'inline';
+                setTimeout(() => msg.style.display = 'none', 3000);
+            }
+
+            if(!ok){
+                showCustomAlert('Couldn’t auto-copy. Please copy manually.', true);
+            }
         });
     });
 
-    // ===== NEW: Copy Summary behaviour (replaces Submit) =====
-    function copySummaryToClipboard(){
-        const summaryText = (summaryOutputTextarea.value||'').trim();
-        if(!summaryText){ showCustomAlert('Please generate the summary first.', true); return; }
+    // ===== Copy Summary behaviour =====
+    async function copySummaryToClipboard(){
+        const summaryText = (summaryOutputTextarea.value || '').trim();
 
-        const t=document.createElement('textarea');
-        t.value=summaryText; t.style.position='fixed'; t.style.left='-9999px';
-        document.body.appendChild(t); t.select();
-        let ok=false; try{ ok=document.execCommand('copy'); }catch(_){}
-        document.body.removeChild(t);
+        if(!summaryText){
+            showCustomAlert('Please generate the summary first.', true);
+            return;
+        }
+
+        const ok = await copyTextToClipboard(summaryText);
 
         if(ok){
             showCustomAlert(
                 "Summary copied to your clipboard.\n\nPlease paste the summary into an email to your interviewer and send it now."
             );
-        }else{
+        } else {
             showCustomAlert('Couldn’t auto-copy. Please select all text in the Summary box and copy it manually.', true);
         }
     }
+
     copySummaryBtn.addEventListener('click', copySummaryToClipboard);
 
     // ===== Tab switching =====
     function switchSheetTab(targetId){
         if(!targetId) return;
-        document.querySelectorAll('.sheet-tab-content').forEach(el=>el.classList.remove('active'));
+
+        document.querySelectorAll('.sheet-tab-content').forEach(el => el.classList.remove('active'));
         document.getElementById(targetId)?.classList.add('active');
-        document.querySelectorAll('.sheet-tabs-bottom button').forEach(b=>b.classList.remove('active'));
+
+        document.querySelectorAll('.sheet-tabs-bottom button').forEach(b => b.classList.remove('active'));
         document.querySelector(`.sheet-tabs-bottom button[data-target="${targetId}"]`)?.classList.add('active');
     }
-    document.querySelectorAll('.sheet-tabs-bottom button').forEach(b=>{
-        b.addEventListener('click', e=>switchSheetTab(e.currentTarget.dataset.target));
+
+    document.querySelectorAll('.sheet-tabs-bottom button').forEach(b => {
+        b.addEventListener('click', e => switchSheetTab(e.currentTarget.dataset.target));
     });
 
     // ===== Init =====
-    window.onload=()=>{
+    window.onload = () => {
+        setDetectedDeviceType();
         searchCustomers();
         renderLogEntries();
         switchSheetTab('customerSearchTab');
-        // Default date to today (UK format yyyy-mm-dd input)
         document.getElementById('assessmentDateInput').value = new Date().toISOString().slice(0,10);
     };
 </script>
